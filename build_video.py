@@ -118,10 +118,15 @@ def main():
     ])
     audio = build_audio()
     out = os.path.join(HERE, "video.mp4")
+    # Re-encode rather than stream-copy so the pilot opens and closes with a
+    # gentle fade from/to black, like a broadcast title sequence.
     run([
         "ffmpeg", "-v", "error", "-y", "-i", silent, "-i", audio,
-        "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
-        "-b:a", "160k", "-shortest", out,
+        "-map", "0:v", "-map", "1:a",
+        "-vf", "fade=t=in:st=0:d=0.6,fade=t=out:st=59.4:d=0.6",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
+        "-shortest", out,
     ])
     print(out)
     return 0
